@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Slash Snippets</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7567f8"/>
+      <stop offset="1" stop-color="#4232b8"/>
+    </linearGradient>
+  </defs>
+  <rect x="5" y="5" width="118" height="118" rx="30" fill="url(#g)"/>
+  <path d="M77 23 47 105" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  <path d="M30 48h29M69 80h29" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+  <path d="m91 21 3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#dcd8ff"/>
+</svg>
