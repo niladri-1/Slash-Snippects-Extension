@@ -1,99 +1,244 @@
-# Slash Snippets v2.0
+<div align="center">
 
-A lightweight Manifest V3 Chrome extension for slash-triggered text expansion. It uses an
-object-oriented service layer, local AES-GCM encryption, Text Blaze JSON import, and a
-closed-Shadow-DOM autocomplete UI.
+<img src="assets/icons/icon128.png" width="104" height="104" alt="Slash Snippets icon">
 
-## Install
+# Slash Snippets
 
-1. Extract `slash-snippets-chrome-extension.zip`.
-2. Open `chrome://extensions`.
-3. Turn on **Developer mode**.
-4. Choose **Load unpacked** and select the extracted `slash-snippets` folder.
-5. Chrome will request access to all HTTP and HTTPS websites. This is required for the requested
-   all-sites-by-default behavior. Review and accept it to enable suggestions automatically on
-   supported sites.
-6. Open Slash Snippets and create a master passphrase with at least 12 characters.
-7. Import the Text Blaze JSON export from **Manage snippets**.
+**Type `/` anywhere. Pick a snippet. Done.**
 
-For an existing v1.x unpacked installation, replace the files inside the same extension folder and
-click **Reload** so Chrome keeps the same extension ID and can migrate its old `snippets` key.
-During first-time setup, v2 encrypts those snippets and removes the old plaintext key only after
-successful encryption. If you install v2 from a different folder (creating a different extension
-ID), import the original Text Blaze JSON again. Keep that export as a backup until the new encrypted
-vault is checked.
+A private, encrypted text expander for Chrome that *shows* your snippets as you type,
+so you never have to remember a single shortcut.
 
-## Text Blaze import
+<br>
 
-The importer reads Text Blaze JSON exports shaped as `folders[].snippets[]`, including version 7. It
-reads:
+![Chrome](https://img.shields.io/badge/Chrome-Manifest_V3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
+![Version](https://img.shields.io/badge/version-2.0.1-5144c6?style=for-the-badge)
+![Encryption](https://img.shields.io/badge/AES--256--GCM-encrypted-13845b?style=for-the-badge)
+![Local](https://img.shields.io/badge/100%25-local--first-0a97ab?style=for-the-badge)
+![Dependencies](https://img.shields.io/badge/dependencies-zero-697086?style=for-the-badge)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 
-- `folder.name` as the folder label.
-- `snippet.shortcut` as the shortcut, stripping the leading slash.
-- `snippet.name` as the suggestion label.
-- `snippet.text` as the inserted content for both `text` and `html` snippet types.
+[**Why**](#-why-slash-snippets) ·
+[**Features**](#-features) ·
+[**How it works**](#-how-it-works) ·
+[**Built with**](#-built-with) ·
+[**Install**](#-install) ·
+[**Privacy**](#-privacy--security)
 
-The `html` property is intentionally ignored. Imported content is inserted as plain text; no
-imported HTML is executed. Generic JSON arrays, common `snippets` arrays, and CSV files are also
-supported.
+<br>
 
-## Autocomplete
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
+  <img alt="Slash Snippets dashboard" src="docs/screenshots/dashboard-light.png" width="880">
+</picture>
 
-- Starts when you type `/` in supported text inputs, email/search/tel/url inputs, textareas, and
-  contenteditable editors. Email inputs use caret tracking because Chromium does not expose the
-  standard selection APIs for `type="email"`; insertion uses the native text-insertion command and
-  places the caret at the end of that field.
-- Suggestions display the shortcut as the primary result, followed by its label/folder and a text
-  preview. Short snippets show their full text; longer ones show an excerpt.
-- Ranking prioritizes exact shortcuts, shortcut prefixes, label matches, folder matches, substring
-  matches, content matches, and fuzzy character matches.
-- Use Arrow Up/Down to move, Enter or Tab to insert, and Escape to close.
-- No-match and locked-vault states are shown inside the suggestion panel.
-- Password fields are excluded deliberately.
+</div>
 
-## Encryption and privacy
+<br>
 
-- Snippet content is encrypted using AES-256-GCM. A 256-bit key is derived from the user's master
-  passphrase with PBKDF2-HMAC-SHA-256 and a per-vault random salt (600,000 iterations).
-- Only the encrypted vault is persisted in `chrome.storage.local`. The derived key is held in
-  `chrome.storage.session`, which is memory-backed and cleared when Chrome restarts, the extension
-  is disabled/reloaded, or the browser session ends.
-- Both storage areas are restricted to trusted extension contexts. Content scripts cannot access the
-  storage APIs directly.
-- The service worker returns only shortcut metadata and a short preview for suggestions. Full
-  snippet content is returned only after the user selects a suggestion using a trusted browser
-  interaction.
-- The suggestion UI is inside a closed Shadow DOM. No external scripts, remote fonts, remote images,
-  analytics, telemetry, or network calls are used. The brand mark and extension icons are bundled
-  local assets.
-- Website access is granted at install for all HTTP/HTTPS sites, as requested. Chrome displays a
-  broad site-access warning. The extension does not expose a page-to-extension bridge or declare
-  web-accessible resources.
-- A website can observe text after you choose to insert it into one of its fields. That is
-  unavoidable: the website owns the field receiving the text.
-- Encryption does not protect against malware, a compromised Chrome profile, a compromised operating
-  system, or another extension with sufficient privileges. Keep your master passphrase private. If
-  it is lost, the vault cannot be decrypted. Exported JSON files are plaintext and must be secured
-  separately.
+## ✨ Why Slash Snippets
 
-## Theme and performance
+Text expanders save hours, but most of them share the same problem: **you have to remember
+every shortcut.** Forget one and the tool is useless.
 
-- Appearance choices: System (default), Dark, and Light.
-- No runtime dependencies or remote assets.
-- The content script only processes trusted user input events, performs lightweight matching through
-  the service worker, and renders at most eight suggestions.
-- The encrypted library has a 6.5 MB plaintext safety limit to stay within Chrome's standard local
-  storage quota. It may need to be reduced if Chrome storage is already occupied.
+Slash Snippets fixes that. Type `/` in any text field and a list of your snippets appears right
+under the cursor. Keep typing to narrow it down, press **Enter**, and your text is inserted.
 
-## Browser limits
+<div align="center">
 
-Chrome does not allow extensions to inject into protected pages such as `chrome://` pages, the
-Chrome Web Store, and some browser-owned surfaces. Editors based on canvas, closed Shadow DOM,
-remote desktop surfaces, or custom controls without ordinary input/contenteditable behavior may not
-support insertion. Cross-origin iframes are included where Chrome permits content scripts under the
-granted host permissions. Always test the target editor after installation.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/suggestions-dark.png">
+  <img alt="Suggestions appearing after typing a slash" src="docs/screenshots/suggestions-light.png" width="520">
+</picture>
 
-## v2.0.1
+</div>
 
-Fixed the shortcut field HTML validation pattern for modern Chromium, which compiles `pattern`
-attributes using Unicode Sets (`v`) regular-expression mode. Hyphen is now explicitly escaped.
+| | Typical text expanders | **Slash Snippets** |
+| :-- | :-- | :-- |
+| Finding a snippet | Memorise the shortcut | **Type `/` and see them all** |
+| Where your data lives | Their servers, behind an account | **Only on your computer** |
+| Protection | Often none | **AES-256 encryption with your passphrase** |
+| Setup | Sign-up, sync, pricing tiers | **Load it, set a passphrase, done** |
+| Switching over | Start from scratch | **One-click Text Blaze import** |
+
+<br>
+
+## 🚀 Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⚡ Instant suggestions
+Smart ranking puts exact and most-used snippets first. Works in text boxes, search boxes,
+email fields, rich editors like Gmail, and even number fields.
+
+</td>
+<td width="50%" valign="top">
+
+### 🔐 Locked by default
+Everything is encrypted with your master passphrase. The vault locks itself when Chrome
+closes, and can be locked any time.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🎨 Familiar manager
+A clean two-pane layout with folders, a resizable sidebar, and **System, Light and Dark**
+themes.
+
+</td>
+<td valign="top">
+
+### ✍️ Rich text
+Bold, italic, underline, links and lists. Rich editors get the formatting, plain boxes get
+clean text.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🖱️ Drag, drop and right-click
+Reorder snippets and folders by dragging. Right-click for rename, duplicate, move, sort,
+enable, disable and export.
+
+</td>
+<td valign="top">
+
+### 💾 Never lose an edit
+Changes auto-save when you switch snippets or tabs. Two windows open? It warns before
+overwriting someone else's change.
+
+</td>
+</tr>
+</table>
+
+<div align="center">
+
+<picture>
+  <img alt="Right-click folder menu" src="docs/screenshots/context-menu.png" width="400">
+</picture>
+
+</div>
+
+<br>
+
+## 🧠 How it works
+
+```mermaid
+flowchart LR
+    A([You type /]) --> B[Content script<br/>watches the field]
+    B -- query --> C[Background service worker]
+    C <--> D[(Encrypted vault<br/>chrome.storage)]
+    C -- top matches --> E[Suggestion list<br/>closed Shadow DOM]
+    E -- you pick one --> C
+    C -- full text --> F([Inserted into the field])
+```
+
+1. The **content script** notices a `/` at the start of a word and asks the background worker for matches.
+2. The **service worker** decrypts the vault in memory, ranks the snippets and returns only a short preview.
+3. The full text is released **only after you choose** a snippet, then inserted into the field.
+
+Web addresses like `example.com/profile` never trigger it, because the `/` must start a word.
+
+<br>
+
+## 🛠️ Built with
+
+| Layer | Technology |
+| :-- | :-- |
+| **Platform** | Chrome Extension, **Manifest V3** (service worker, content scripts, options page) |
+| **Language** | Plain **JavaScript (ES2022)**. No framework, no build step, no dependencies |
+| **Encryption** | **Web Crypto API**: AES-256-GCM, PBKDF2-HMAC-SHA-256 (600,000 rounds), random salt |
+| **Storage** | `chrome.storage.local` for the encrypted vault, `chrome.storage.session` for the key (memory only) |
+| **Suggestion UI** | Closed **Shadow DOM**, so website styles and scripts cannot touch it |
+| **Dashboard UI** | Hand-written HTML and CSS with CSS variables for light and dark themes |
+| **Rich text** | `contenteditable` with a small allow-list HTML sanitizer |
+| **Safety** | Message sender checks, ports for safe locking, revision checks for multiple windows |
+
+<br>
+
+## 📦 Install
+
+1. Download or clone this repository.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the `slash-snippets` folder.
+4. Click the extension icon and create a master passphrase (**12+ characters**).
+5. Open **Manage snippets**, then add snippets or import your existing ones.
+
+> **Updating?** Replace the files in the same folder and click **Reload**. Keeping the same
+> folder keeps your saved vault.
+
+**Requires** Chrome 119 or newer. Chrome will ask for access to websites, which is how the
+suggestions can appear on any page.
+
+<br>
+
+## ⌨️ Using it
+
+| Key | Action |
+| :-- | :-- |
+| `/` | Open suggestions |
+| `↑` `↓` | Move through the list |
+| `Enter` or `Tab` | Insert the selected snippet |
+| `Esc` | Close the list |
+| `Ctrl` + `S` | Save in the manager |
+
+**Number fields:** Chrome blocks `/` and letters there, so the extension captures them for you.
+Type `/mynumber`, press Enter, and a plain number like `123456789012` fills in.
+
+**Import and export:** bring in Text Blaze JSON (v7), generic JSON or CSV. Export your whole
+library or a single folder as JSON.
+
+<br>
+
+## 🔒 Privacy & security
+
+- **No accounts, no servers, no analytics, no network calls.** Your snippets never leave your computer.
+- Snippets are encrypted at rest. Your passphrase is **never stored**.
+- Password fields are always ignored.
+- Imported HTML is never run, and inserted formatting is filtered through a strict allow-list.
+
+> [!WARNING]
+> **If you forget the master passphrase, the vault cannot be recovered.** Keep a backup export
+> somewhere safe. Exports are plain files and are **not encrypted**.
+
+Encryption cannot protect against malware, a compromised computer, or another extension with
+full access. A website can also read text after you insert it into its own field.
+
+<br>
+
+## 📁 Project structure
+
+```text
+slash-snippets/
+├── manifest.json        Extension settings (Manifest V3)
+├── background.js        Encrypted vault, search ranking, safe locking
+├── content.js           Suggestion list and text insertion on websites
+├── popup.html / .js     Toolbar popup: set up, unlock, lock
+├── options.html / .js   Full snippet manager
+├── ui.css               Shared styles (popup and sign-in)
+├── dashboard.css        Manager layout and themes
+├── assets/              Icons and logo
+└── docs/screenshots/    Images used in this README
+```
+
+<br>
+
+## ⚠️ Good to know
+
+- Chrome does not allow extensions on `chrome://` pages or the Chrome Web Store.
+- Editors that draw their own text (some online docs and remote desktops) may not accept insertion.
+- The library holds up to about 6.5 MB of text.
+- In email fields, insertion works best at the end of the text.
+
+<br>
+
+<div align="center">
+
+**If Slash Snippets saves you time, a ⭐ helps others find it.**
+
+</div>
